@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header Summary Block -->
+    <header class="dashboard-header card">
+        <div>
+            <h1 class="dashboard-title"><i class="fa-solid fa-gauge-high"></i> Analytics Dashboard</h1>
+            <p class="dashboard-subtitle">Performance statistics, static analysis coverage, and vulnerability trends over time.</p>
+        </div>
+    </header>
+
+    <!-- Top KPI Row -->
+    <div class="kpi-grid">
+        <!-- KPI 1: Projects Scanned -->
+        <div class="kpi-card card">
+            <div class="kpi-icon-container kpi-teal">
+                <i class="fa-solid fa-folder-tree"></i>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Projects Scanned</span>
+                <span id="kpi-total-projects" class="kpi-value">--</span>
+            </div>
+        </div>
+
+        <!-- KPI 2: Total Audits -->
+        <div class="kpi-card card">
+            <div class="kpi-icon-container kpi-blue">
+                <i class="fa-solid fa-circle-nodes"></i>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Total Audits</span>
+                <span id="kpi-total-scans" class="kpi-value">--</span>
+            </div>
+        </div>
+
+        <!-- KPI 3: Avg Overall Score -->
+        <div class="kpi-card card">
+            <div class="kpi-icon-container kpi-rainbow">
+                <i class="fa-solid fa-gauge"></i>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Avg Overall Score</span>
+                <span id="kpi-avg-overall" class="kpi-value">--</span>
+            </div>
+        </div>
+
+        <!-- KPI 4: Avg Security -->
+        <div class="kpi-card card">
+            <div class="kpi-icon-container kpi-red">
+                <i class="fa-solid fa-vault"></i>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Avg Security</span>
+                <span id="kpi-avg-security" class="kpi-value">--</span>
+            </div>
+        </div>
+
+        <!-- KPI 5: Avg Quality -->
+        <div class="kpi-card card">
+            <div class="kpi-icon-container kpi-green">
+                <i class="fa-solid fa-medal"></i>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Avg Quality</span>
+                <span id="kpi-avg-quality" class="kpi-value">--</span>
+            </div>
+        </div>
+
+        <!-- KPI 6: Avg Maint -->
+        <div class="kpi-card card">
+            <div class="kpi-icon-container kpi-orange">
+                <i class="fa-solid fa-compass-drafting"></i>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Avg Maint.</span>
+                <span id="kpi-avg-maint" class="kpi-value">--</span>
+            </div>
+        </div>
+
+        <!-- KPI 7: Avg Perf -->
+        <div class="kpi-card card">
+            <div class="kpi-icon-container kpi-purple">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Avg Performance</span>
+                <span id="kpi-avg-perf" class="kpi-value">--</span>
+            </div>
+        </div>
+
+        <!-- KPI 8: Top Language -->
+        <div class="kpi-card card">
+            <div class="kpi-icon-container kpi-teal">
+                <i class="fa-solid fa-code"></i>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Top Language</span>
+                <span id="kpi-top-lang" class="kpi-value">--</span>
+            </div>
+        </div>
+
+        <!-- KPI 9: Avg Complexity -->
+        <div class="kpi-card card">
+            <div class="kpi-icon-container kpi-rainbow">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Avg Complexity</span>
+                <span id="kpi-avg-complexity" class="kpi-value">--</span>
+            </div>
+        </div>
+
+        <!-- KPI 10: Avg Readability -->
+        <div class="kpi-card card">
+            <div class="kpi-icon-container kpi-blue">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Avg Readability</span>
+                <span id="kpi-avg-readability" class="kpi-value">--</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section: Security Compliance Center -->
+    <h2 style="margin-top: 10px; margin-bottom: 15px;"><i class="fa-solid fa-shield-halved" style="color: var(--color-security);"></i> Security Compliance Center</h2>
+    
+    <div class="charts-grid" style="margin-bottom: 25px;">
+        <!-- Severity Distribution (Pie) -->
+        <div class="chart-container card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-triangle-exclamation"></i> Security Severity Distribution</h3>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="severityDistributionChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Security Trend Graph (Line) -->
+        <div class="chart-container card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-chart-line" style="color: var(--color-success);"></i> Security Compliance Score Trend</h3>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="securityTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="charts-grid" style="margin-bottom: 25px;">
+        <!-- OWASP Distribution (Bar) -->
+        <div class="chart-container card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-shield-virus" style="color: var(--color-security);"></i> OWASP Top 10 Distribution</h3>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="owaspDistributionChart"></canvas>
+            </div>
+        </div>
+
+        <!-- CWE Distribution (Bar) -->
+        <div class="chart-container card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-bug" style="color: var(--color-error);"></i> CWE Weakness Distribution</h3>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="cweDistributionChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section: Repository Analysis & Health -->
+    <h2 style="margin-top: 10px; margin-bottom: 15px;"><i class="fa-solid fa-heart-pulse" style="color: var(--primary);"></i> Health & Technical Debt</h2>
+
+    <div class="charts-grid" style="margin-bottom: 25px;">
+        <!-- Scans by Language (Donut) -->
+        <div class="chart-container card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-chart-pie"></i> Distribution by Language</h3>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="languageDistributionChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Technical Debt Graph -->
+        <div class="chart-container card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-clock"></i> Technical Debt Index Trend</h3>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="technicalDebtTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Issue Metrics Trend -->
+    <div class="charts-grid" style="margin-bottom: 25px;">
+        <div class="chart-container card" style="grid-column: span 2;">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-chart-line"></i> Daily Issue Metrics (Last 7 Days)</h3>
+            </div>
+            <div class="chart-wrapper" style="height: 300px;">
+                <canvas id="issuesTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Hotspots Heatmap -->
+    <section class="heatmap-section card" style="margin-bottom: 25px;">
+        <div class="card-header">
+            <h3><i class="fa-solid fa-fire" style="color: var(--color-security);"></i> Security Hotspots Heatmap</h3>
+            <span style="font-size: 12px; color: var(--text-muted);">Files with highest issue density across repository scans</span>
+        </div>
+        <div class="table-wrapper">
+            <table class="heatmap-table">
+                <thead>
+                    <tr>
+                        <th style="padding-left: 20px;">File Path</th>
+                        <th style="width: 150px;">Issues Count</th>
+                        <th style="width: 100px;">LOC</th>
+                        <th style="width: 250px;">Density (Issues / 100 LOC)</th>
+                    </tr>
+                </thead>
+                <tbody id="heatmap-table-body">
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 25px; color: var(--text-muted);">
+                            <i class="fa-solid fa-folder-open"></i> Run a repository scan to populate the security hotspots heatmap.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Scan Comparison Tool -->
+    <section class="comparison-section card" style="margin-bottom: 25px;">
+        <div class="card-header">
+            <h3><i class="fa-solid fa-code-compare" style="color: var(--primary);"></i> Scan Comparison Auditor</h3>
+            <span style="font-size: 12px; color: var(--text-muted);">Compare two scan runs to track vulnerability remediation progress</span>
+        </div>
+        <div style="padding: 20px;">
+            <div class="comparison-controls">
+                <div class="comparison-select-group">
+                    <label for="compare-baseline-select">Baseline Scan Run</label>
+                    <select id="compare-baseline-select">
+                        <option value="">-- Select Baseline Scan --</option>
+                    </select>
+                </div>
+                <div class="comparison-select-group">
+                    <label for="compare-target-select">Target Scan Run</label>
+                    <select id="compare-target-select">
+                        <option value="">-- Select Target Scan --</option>
+                    </select>
+                </div>
+                <button id="run-comparison-btn" class="btn btn-primary" style="height: fit-content; padding: 10px 24px;">
+                    <i class="fa-solid fa-magnifying-glass"></i> Compare Scans
+                </button>
+            </div>
+
+            <!-- Comparison Results Panel -->
+            <div id="comparison-results" class="comparison-results-card card hidden">
+                <!-- Stats Grid -->
+                <div class="comparison-stats-row">
+                    <div class="comparison-stat-tile">
+                        <span class="tile-label">Baseline Score</span>
+                        <span id="comp-base-score" class="num neutral">--</span>
+                    </div>
+                    <div class="comparison-stat-tile">
+                        <span class="tile-label">Target Score</span>
+                        <span id="comp-target-score" class="num neutral">--</span>
+                    </div>
+                    <div class="comparison-stat-tile">
+                        <span class="tile-label">Score Delta</span>
+                        <span id="comp-score-delta" class="num">--</span>
+                    </div>
+                    <div class="comparison-stat-tile">
+                        <span class="tile-label">Issues Remediation Delta</span>
+                        <span id="comp-vuls-delta" class="num">--</span>
+                    </div>
+                </div>
+
+                <!-- Comparison Issue Lists -->
+                <div class="comparison-lists-grid">
+                    <!-- New Issues (Introduced) -->
+                    <div class="comparison-list-box">
+                        <div class="comparison-list-title" style="color: var(--color-error); font-weight: 700; margin-bottom: 8px;">
+                            <i class="fa-solid fa-circle-plus"></i> Introduced Issues (<span id="comp-new-count">0</span>)
+                        </div>
+                        <div id="comp-new-list" class="comparison-issues-list">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Resolved Issues (Remediated) -->
+                    <div class="comparison-list-box">
+                        <div class="comparison-list-title" style="color: var(--color-success); font-weight: 700; margin-bottom: 8px;">
+                            <i class="fa-solid fa-circle-check"></i> Remediated Issues (<span id="comp-resolved-count">0</span>)
+                        </div>
+                        <div id="comp-resolved-list" class="comparison-issues-list">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Audit History Table -->
+    <section class="history-section card">
+        <div class="card-header history-header">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Historic Audit Log</h3>
+        </div>
+        
+        <div class="table-wrapper">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th style="padding-left: 20px;">Date & Time</th>
+                        <th>Project/Filename</th>
+                        <th>Language</th>
+                        <th>Overall</th>
+                        <th>Security</th>
+                        <th>Quality</th>
+                        <th>Maint.</th>
+                        <th>Perf.</th>
+                        <th>Errors</th>
+                        <th>Warnings</th>
+                        <th>Suggestions</th>
+                        <th style="text-align: right; padding-right: 20px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="history-table-body">
+                    <!-- History rows dynamic injection -->
+                    <tr>
+                        <td colspan="12" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                            <i class="fa-solid fa-spinner fa-spin"></i> Loading historical audit records...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,427 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="reviewer-container">
+    <!-- Left Workspace: Input Controls & Code Editor / Repo Scanner Tabs -->
+    <section class="workspace-section card">
+        <!-- Tabs Header -->
+        <div class="tabs-header">
+            <button class="tab-btn active" id="tab-editor-btn">
+                <i class="fa-solid fa-file-code"></i> Single File Editor
+            </button>
+            <button class="tab-btn" id="tab-repo-btn">
+                <i class="fa-solid fa-folder-tree"></i> Repository Scanner
+            </button>
+        </div>
+
+        <!-- Tab Content 1: Single File Editor -->
+        <div id="editor-tab-content" class="tab-content active">
+            <div class="card-header" style="border-bottom: 1px solid var(--border-color); padding: 12px 20px;">
+                <h2 class="section-title" style="font-size: 13px;"><i class="fa-solid fa-square-terminal"></i> Source Code Editor</h2>
+                <div class="workspace-meta">
+                    <div class="input-group">
+                        <label for="language-select"><i class="fa-solid fa-code-branch"></i></label>
+                        <select id="language-select">
+                            <option value="python">Python</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="java">Java</option>
+                            <option value="cpp">C / C++</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="filename-input"><i class="fa-solid fa-file-code"></i></label>
+                        <input type="text" id="filename-input" placeholder="main.py" value="main.py">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Editor Container -->
+            <div class="editor-container-wrapper">
+                <textarea id="code-editor" name="code"></textarea>
+            </div>
+            
+            <!-- Actions Button Tray -->
+            <div class="action-tray">
+                <button id="reset-btn" class="btn btn-secondary">
+                    <i class="fa-solid fa-arrows-rotate"></i> Reset
+                </button>
+                <button id="copy-btn" class="btn btn-secondary">
+                    <i class="fa-solid fa-copy"></i> Copy Code
+                </button>
+                <button id="analyze-btn" class="btn btn-primary">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Run Review
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab Content 2: Repository Scanner -->
+        <div id="repo-tab-content" class="tab-content">
+            <div class="repo-input-pane">
+                <div class="repo-input-wrapper">
+                    <label for="repo-path-input">Repository Path / Git URL</label>
+                    <div class="repo-input-field-container">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <input type="text" id="repo-path-input" placeholder="e.g. C:/projects/my-app  or  https://github.com/owner/repo">
+                    </div>
+                </div>
+
+                <div class="repo-instructions">
+                    <h4 style="margin-bottom: 8px; color: var(--text-main);"><i class="fa-solid fa-info-circle"></i> Scan Capabilities</h4>
+                    <p style="margin-bottom: 8px;">AURA SecureCode Auditor performs repository-wide compliance audits offline:</p>
+                    <ul style="margin-left: 20px; display: flex; flex-direction: column; gap: 4px;">
+                        <li><strong>Multi-language</strong> recursive auditing (.py, .js, .ts, .java, .cpp)</li>
+                        <li><strong>Halstead Complexity Metrics</strong> & Cyclomatic Index tracking</li>
+                        <li><strong>Maintainability Index (MI)</strong> SEI-standard verification</li>
+                        <li><strong>Security Compliance</strong> mappings to OWASP Top 10 & CWE standards</li>
+                    </ul>
+                </div>
+
+                <div class="action-tray" style="margin-top: auto; padding: 16px 0 0 0; background: transparent; border-top: 1px solid var(--border-color);">
+                    <button id="analyze-repo-btn" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Audit Repository
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Right Workspace: Results, Analytics, Metrics -->
+    <section class="results-section card">
+        <!-- 1. EMPTY STATE -->
+        <div id="results-empty-state" class="results-state">
+            <div class="empty-icon-container">
+                <i class="fa-solid fa-shield-halved empty-icon"></i>
+            </div>
+            <h3>Ready for Security & Quality Audit</h3>
+            <p>Select your language, paste or edit your source code, or input a project path to execute local static checks. The offline static analyzers will scan your code for syntax issues, security vulnerabilities, and code metrics.</p>
+            <div class="analyzer-badges">
+                <div class="badge"><i class="fa-brands fa-python"></i> Pylint</div>
+                <div class="badge"><i class="fa-brands fa-python"></i> Flake8</div>
+                <div class="badge"><i class="fa-brands fa-python"></i> Bandit</div>
+                <div class="badge"><i class="fa-brands fa-js"></i> ESLint</div>
+                <div class="badge"><i class="fa-brands fa-java"></i> Checkstyle</div>
+                <div class="badge"><i class="fa-solid fa-c"></i> Cppcheck</div>
+            </div>
+        </div>
+
+        <!-- 2. LOADING STATE -->
+        <div id="results-loading-state" class="results-state hidden">
+            <div class="spinner-container">
+                <div class="glow-spinner"></div>
+            </div>
+            <h3>Analyzing Source Code...</h3>
+            <p id="loading-status-text" class="status-pulsate">Initializing sandboxed analyzers...</p>
+            <div class="shimmer-card">
+                <div class="shimmer-line"></div>
+                <div class="shimmer-line short"></div>
+                <div class="shimmer-line long"></div>
+            </div>
+        </div>
+
+        <!-- 3. ACTIVE RESULTS CONTENT STATE -->
+        <div id="results-content-state" class="results-state hidden">
+            <div class="card-header results-header" style="padding-bottom: 12px; gap: 10px;">
+                <h2 class="section-title"><i class="fa-solid fa-square-poll-vertical"></i> Audit Results</h2>
+                <div class="action-buttons" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <a id="download-pdf-btn" href="#" class="btn btn-accent btn-sm" title="Download PDF Report"><i class="fa-solid fa-file-pdf"></i> PDF</a>
+                    <a id="download-excel-btn" href="#" class="btn btn-secondary btn-sm" style="background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.2); color: var(--color-success);" title="Download Excel Report"><i class="fa-solid fa-file-excel"></i> Excel</a>
+                    <a id="download-json-btn" href="#" class="btn btn-secondary btn-sm" style="background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.2); color: var(--color-info);" title="Download JSON Report"><i class="fa-solid fa-file-code"></i> JSON</a>
+                    <a id="download-html-btn" href="#" class="btn btn-secondary btn-sm" style="background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.2); color: var(--color-warning);" title="Download Standalone HTML Report"><i class="fa-solid fa-file-lines"></i> HTML</a>
+                </div>
+            </div>
+
+            <!-- Scores Dashboard Grid -->
+            <div class="overall-banner">
+                <span class="overall-title">OVERALL AUDIT SCORE</span>
+                <span id="overall-score-value" class="overall-number">--</span>
+                <span id="risk-rating-value" class="risk-rating-label">--</span>
+                
+                <!-- Risk Meter Widget -->
+                <div class="risk-meter-container">
+                    <div class="risk-meter-bar-wrapper">
+                        <div id="risk-meter-bar" class="risk-meter-bar" style="width: 0%;"></div>
+                    </div>
+                    <div class="risk-meter-labels">
+                        <span>Critical</span>
+                        <span>High</span>
+                        <span>Mod. Risk</span>
+                        <span>Good</span>
+                        <span>Excellent</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="extra-metrics-row">
+                <div class="metric-tile">
+                    <span class="tile-label"><i class="fa-solid fa-clock"></i> Tech Debt</span>
+                    <span id="tech-debt-value" class="tile-val">--</span>
+                </div>
+                <div class="metric-tile">
+                    <span class="tile-label"><i class="fa-solid fa-brain"></i> Complexity</span>
+                    <span id="complexity-value" class="tile-val">--</span>
+                </div>
+                <div class="metric-tile">
+                    <span class="tile-label"><i class="fa-solid fa-book-open"></i> Readability</span>
+                    <span id="readability-value" class="tile-val">--</span>
+                </div>
+            </div>
+            
+            <div class="scores-grid">
+                <!-- Security Card -->
+                <div class="score-card">
+                    <div class="score-radial-wrapper">
+                        <svg class="radial-svg" viewBox="0 0 100 100">
+                            <circle class="radial-bg" cx="50" cy="50" r="40"></circle>
+                            <circle id="security-radial-progress" class="radial-progress" cx="50" cy="50" r="40"></circle>
+                        </svg>
+                        <div class="radial-label-container">
+                            <span id="security-score-value" class="score-number">--</span>
+                            <span class="score-label">Security</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quality Card -->
+                <div class="score-card">
+                    <div class="score-radial-wrapper">
+                        <svg class="radial-svg" viewBox="0 0 100 100">
+                            <circle class="radial-bg" cx="50" cy="50" r="40"></circle>
+                            <circle id="quality-radial-progress" class="radial-progress" cx="50" cy="50" r="40"></circle>
+                        </svg>
+                        <div class="radial-label-container">
+                            <span id="quality-score-value" class="score-number">--</span>
+                            <span class="score-label">Quality</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Maintainability Card -->
+                <div class="score-card">
+                    <div class="score-radial-wrapper">
+                        <svg class="radial-svg" viewBox="0 0 100 100">
+                            <circle class="radial-bg" cx="50" cy="50" r="40"></circle>
+                            <circle id="maintainability-radial-progress" class="radial-progress" cx="50" cy="50" r="40"></circle>
+                        </svg>
+                        <div class="radial-label-container">
+                            <span id="maintainability-score-value" class="score-number">--</span>
+                            <span class="score-label">Maint.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Card -->
+                <div class="score-card">
+                    <div class="score-radial-wrapper">
+                        <svg class="radial-svg" viewBox="0 0 100 100">
+                            <circle class="radial-bg" cx="50" cy="50" r="40"></circle>
+                            <circle id="performance-radial-progress" class="radial-progress" cx="50" cy="50" r="40"></circle>
+                        </svg>
+                        <div class="radial-label-container">
+                            <span id="performance-score-value" class="score-number">--</span>
+                            <span class="score-label">Perf.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Counts Mini-Cards -->
+            <div class="quick-counts-container-horizontal">
+                <div class="count-card error">
+                    <span class="count-label">Errors</span>
+                    <span id="error-count" class="count-num">0</span>
+                </div>
+                <div class="count-card warning">
+                    <span class="count-label">Warnings</span>
+                    <span id="warning-count" class="count-num">0</span>
+                </div>
+                <div class="count-card suggestion">
+                    <span class="count-label">Suggestions</span>
+                    <span id="suggestion-count" class="count-num">0</span>
+                </div>
+            </div>
+
+            <!-- Analysis Tools Details -->
+            <div class="engines-used">
+                <span class="engine-title"><i class="fa-solid fa-screwdriver-wrench"></i> Analyzers:</span>
+                <span id="engines-list" class="engines-pills">Heuristics Engine</span>
+            </div>
+
+            <!-- Executive Recommendation Box -->
+            <div id="executive-verdict-box" class="verdict-banner hidden" style="margin-bottom: 20px;">
+                <div class="verdict-header">
+                    <span class="verdict-title"><i class="fa-solid fa-file-signature"></i> Executive Recommendation</span>
+                    <span id="verdict-badge" class="verdict-badge">Approved for Production</span>
+                </div>
+                <p id="verdict-description" class="verdict-desc" style="margin: 0; margin-top: 6px;">Verified secure build. Ready for release.</p>
+            </div>
+
+            <!-- Repository Summary Section -->
+            <div id="repo-summary-card" class="summary-section-card card hidden" style="margin-bottom: 20px; padding: 16px;">
+                <h3 class="section-title-sm"><i class="fa-solid fa-chart-column"></i> Repository Scan Summary</h3>
+                <div class="summary-stats-grid">
+                    <div class="summary-stat-item">
+                        <span class="stat-label">Files Scanned</span>
+                        <span id="summary-files-val" class="stat-value">--</span>
+                    </div>
+                    <div class="summary-stat-item">
+                        <span class="stat-label">Lines of Code</span>
+                        <span id="summary-loc-val" class="stat-value">--</span>
+                    </div>
+                    <div class="summary-stat-item">
+                        <span class="stat-label">Vulnerabilities Found</span>
+                        <span id="summary-vuls-val" class="stat-value" style="color: var(--color-security);">--</span>
+                    </div>
+                    <div class="summary-stat-item">
+                        <span class="stat-label">Critical Findings</span>
+                        <span id="summary-critical-val" class="stat-value" style="color: var(--color-error);">--</span>
+                    </div>
+                    <div class="summary-stat-item">
+                        <span class="stat-label">Compliance Status</span>
+                        <span id="summary-compliance-val" class="stat-value">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Compliance Metrics Grid -->
+            <div class="compliance-metrics-section card" style="margin-bottom: 20px; padding: 16px;">
+                <h3 class="section-title-sm"><i class="fa-solid fa-shield-halved"></i> Compliance Scores</h3>
+                <div class="compliance-metrics-grid">
+                    <div class="comp-metric-card">
+                        <span class="metric-lbl">Maintainability Index</span>
+                        <div class="metric-progress-wrapper">
+                            <div id="metric-progress-mi" class="metric-progress-bar" style="width: 0%;"></div>
+                        </div>
+                        <span id="metric-val-mi" class="metric-num">--</span>
+                    </div>
+                    <div class="comp-metric-card">
+                        <span class="metric-lbl">Readability Index</span>
+                        <div class="metric-progress-wrapper">
+                            <div id="metric-progress-ri" class="metric-progress-bar" style="width: 0%;"></div>
+                        </div>
+                        <span id="metric-val-ri" class="metric-num">--</span>
+                    </div>
+                    <div class="comp-metric-card">
+                        <span class="metric-lbl">Technical Debt Score</span>
+                        <div class="metric-progress-wrapper">
+                            <div id="metric-progress-td" class="metric-progress-bar" style="width: 0%;"></div>
+                        </div>
+                        <span id="metric-val-td" class="metric-num">--</span>
+                    </div>
+                    <div class="comp-metric-card">
+                        <span class="metric-lbl">Risk Score</span>
+                        <div class="metric-progress-wrapper">
+                            <div id="metric-progress-risk" class="metric-progress-bar risk" style="width: 0%;"></div>
+                        </div>
+                        <span id="metric-val-risk" class="metric-num">--</span>
+                    </div>
+                    <div class="comp-metric-card">
+                        <span class="metric-lbl">Security Compliance</span>
+                        <div class="metric-progress-wrapper">
+                            <div id="metric-progress-sc" class="metric-progress-bar" style="width: 0%;"></div>
+                        </div>
+                        <span id="metric-val-sc" class="metric-num">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compliance Standard Checklist -->
+            <div class="compliance-checklist-section card" style="margin-bottom: 20px; padding: 16px;">
+                <h3 class="section-title-sm"><i class="fa-solid fa-list-check"></i> Standards Checklist</h3>
+                <div class="checklist-grid">
+                    <div class="checklist-item">
+                        <span class="checklist-icon" id="check-icon-owasp"><i class="fa-solid fa-circle-question" style="color: var(--text-muted);"></i></span>
+                        <div class="checklist-info">
+                            <span class="checklist-title">OWASP Top 10 Compliance</span>
+                            <span id="check-desc-owasp" class="checklist-desc">Verifying injection, authentication, and data exposure vulnerabilities...</span>
+                        </div>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="checklist-icon" id="check-icon-cwe"><i class="fa-solid fa-circle-question" style="color: var(--text-muted);"></i></span>
+                        <div class="checklist-info">
+                            <span class="checklist-title">CWE Weakness Mapping</span>
+                            <span id="check-desc-cwe" class="checklist-desc">Checking memory bounds, credential leakage, and insecure typing...</span>
+                        </div>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="checklist-icon" id="check-icon-standards"><i class="fa-solid fa-circle-question" style="color: var(--text-muted);"></i></span>
+                        <div class="checklist-info">
+                            <span class="checklist-title">Secure Coding Standards</span>
+                            <span id="check-desc-standards" class="checklist-desc">Validating syntax styles, unhandled exceptions, and logical traps...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scan Metadata Panel -->
+            <div class="scan-metadata-card card" style="margin-bottom: 20px; padding: 16px;">
+                <h3 class="section-title-sm"><i class="fa-solid fa-circle-info"></i> Scan Metadata</h3>
+                <div class="metadata-info-grid">
+                    <div class="meta-info-item">
+                        <span class="meta-label">Analyzer Version:</span>
+                        <span id="meta-val-version" class="meta-value">--</span>
+                    </div>
+                    <div class="meta-info-item">
+                        <span class="meta-label">Scan Duration:</span>
+                        <span id="meta-val-duration" class="meta-value">--</span>
+                    </div>
+                    <div class="meta-info-item">
+                        <span class="meta-label">Audit Timestamp:</span>
+                        <span id="meta-val-timestamp" class="meta-value">--</span>
+                    </div>
+                    <div class="meta-info-item">
+                        <span class="meta-label">Rules Executed:</span>
+                        <span id="meta-val-rules" class="meta-value">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issues List Section -->
+            <div class="findings-container">
+                <div class="findings-filter">
+                    <button class="filter-tab active" data-filter="all">All (<span id="count-all">0</span>)</button>
+                    <button class="filter-tab" data-filter="Error">Errors (<span id="count-error">0</span>)</button>
+                    <button class="filter-tab" data-filter="Warning">Warnings (<span id="count-warning">0</span>)</button>
+                    <button class="filter-tab" data-filter="Security">Security (<span id="count-security">0</span>)</button>
+                    <button class="filter-tab" data-filter="Best Practice">Best Practice</button>
+                    <button class="filter-tab" data-filter="Performance">Performance</button>
+                </div>
+
+                <div id="findings-list" class="findings-list">
+                    <!-- Dynamic findings go here -->
+                </div>
+            </div>
+
+            <!-- AI Fix Generator Panel -->
+            <div id="ai-fix-panel" class="ai-fix-card card hidden" style="margin-top: 15px;">
+                <div class="card-header" style="padding: 10px 15px;">
+                    <span class="section-title" style="font-size: 12.5px;"><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--color-success);"></i> AI Remediation Fix Generator</span>
+                    <button id="close-fix-panel-btn" class="close-btn" style="font-size: 16px;">&times;</button>
+                </div>
+                <div class="ai-fix-body" style="padding: 15px; gap: 12px;">
+                    <div class="fix-section">
+                        <span class="fix-label"><i class="fa-solid fa-code"></i> Original Code Line:</span>
+                        <pre id="fix-original-line" class="code-snippet-static" style="padding: 8px; font-size: 11.5px;"></pre>
+                    </div>
+                    <div class="fix-section">
+                        <span class="fix-label"><i class="fa-solid fa-check" style="color: var(--color-success);"></i> Suggested Remediation Fix:</span>
+                        <pre id="fix-suggested-code" class="code-snippet-static" style="border-left: 3px solid var(--color-success); padding: 8px; font-size: 11.5px;"></pre>
+                    </div>
+                    <div class="fix-info-grid">
+                        <div class="fix-section">
+                            <span class="fix-label"><i class="fa-solid fa-circle-info"></i> Remediation Explanation:</span>
+                            <p id="fix-explanation" style="font-size: 12px; line-height: 1.4; color: var(--text-muted); background: rgba(255,255,255,0.01); padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);"></p>
+                        </div>
+                        <div class="fix-section">
+                            <span class="fix-label"><i class="fa-solid fa-triangle-exclamation"></i> Security & Risk Impact:</span>
+                            <p id="fix-impact" style="font-size: 12px; line-height: 1.4; color: #fca5a5; font-weight: 500; background: rgba(255,255,255,0.01); padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);"></p>
+                        </div>
+                    </div>
+                    <div class="compliance-badges" id="fix-compliance-badges" style="border-top: 1px solid var(--border-color); padding-top: 10px;">
+                        <!-- Injected badges -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
